@@ -44,7 +44,7 @@ These are the current official UI steps. Before describing a particular release 
 
 Official WorkBuddy documentation does not currently state that an ordinary GitHub repository URL or `.git` URL can be installed directly. Publish and upload the dedicated release ZIP instead of telling users to paste the repository URL.
 
-Do not confuse Desktop local import with WorkBuddy Open Platform publication. The Open Platform documents a separate `skills/{skill-name}/SKILL.md` submission layout and top-level metadata requirements. This v0.1.0 archive targets local Skill installation and has not been claimed as a SkillHub/Open Platform submission package.
+Do not confuse Desktop local import with WorkBuddy Open Platform publication. The Open Platform documents a separate `skills/{skill-name}/SKILL.md` submission layout and top-level metadata requirements. This v0.1.1 archive targets local Skill installation and has not been claimed as a SkillHub/Open Platform submission package.
 
 The Windows user-level path used by Tencent's official BrowserSkill installer is:
 

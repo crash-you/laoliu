@@ -33,11 +33,11 @@ Then use the printed entrypoint:
 
 ```bash
 "<route-a-entrypoint>" --version
-"<route-a-entrypoint>" input.pdf --lang-in en --lang-out zh --output output --siliconflowfree --ignore-cache --no-auto-extract-glossary
-"<route-a-entrypoint>" input.pdf --pages "1,3,10-20" --only-include-translated-page --lang-in en --lang-out zh --output output --siliconflowfree --ignore-cache --no-auto-extract-glossary
+"<route-a-entrypoint>" input.pdf --lang-in en --lang-out zh --output output <approved-provider-flag> --ignore-cache --no-auto-extract-glossary
+"<route-a-entrypoint>" input.pdf --pages "1,3,10-20" --only-include-translated-page --lang-in en --lang-out zh --output output <approved-provider-flag> --ignore-cache --no-auto-extract-glossary
 ```
 
-Always pass exactly one provider flag. Although one 2.9.0 documentation page says Google is the default, the verified CLI and implementation default to `--siliconflowfree` when no provider is selected. That service sends text through the project maintainer's server to SiliconFlow. Use an explicit flag such as `--siliconflowfree`, `--openai`, `--openaicompatible`, `--ollama`, `--claudecode`, or `--clitranslator` so the data path is visible. Google and Bing are listed as deprecated by the pinned upstream service policy; use them only for explicit compatibility testing. Provider choice affects privacy, cost, rate limits, and translation quality; never choose it only because a key happens to exist.
+Always replace `<approved-provider-flag>` with exactly one provider flag. Prefer an available local or already-authorized provider. If the only workable route would add a new third-party data path, explain that destination and obtain permission before translating even a representative page. Although one 2.9.0 documentation page says Google is the default, the verified CLI and implementation default to `--siliconflowfree` when no provider is selected. That service sends text through the project maintainer's server to SiliconFlow. Use an explicit flag such as `--siliconflowfree`, `--openai`, `--openaicompatible`, `--ollama`, `--claudecode`, or `--clitranslator` so the data path is visible. Google and Bing are listed as deprecated by the pinned upstream service policy; use them only for explicit compatibility testing. Provider choice affects privacy, cost, rate limits, and translation quality; never choose it only because a key happens to exist.
 
 Useful options:
 

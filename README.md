@@ -14,6 +14,16 @@
 
 [查看 Skill 说明](pdf-translate-skill/SKILL.md)
 
+## 一句话使用
+
+安装后上传 PDF，只需要说：
+
+```text
+使用 $pdf-translate-skill，把这份 PDF 翻译成中文。
+```
+
+就这一句。路线、引擎、版式保护、术语处理和结果检查都由 Skill 在后台完成。只有涉及把文档文本发送给额外的第三方翻译服务等真实隐私边界时，它才应该追问。
+
 ## 安装到 Codex
 
 在 Codex 中调用 `$skill-installer`：

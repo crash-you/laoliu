@@ -3,7 +3,7 @@ name: pdf-translate-skill
 description: Translate text-layer PDFs while preserving page geometry, layout, formulas, tables, images, links, and terminology as far as the selected engine allows, and triage scanned or hybrid PDFs for a separate OCR proof. Use for PDF translation, bilingual PDF output, scientific-paper translation, layout-preserving translation, or translation QA. Do not use for ordinary PDF reading, summary-only requests, or image-only localization that requires editing artwork.
 license: AGPL-3.0-only
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   author: "crash-you"
   description_zh: "保留版式翻译文本层 PDF，自动选择路线并检查公式、表格、链接与术语。"
   description_en: "Translate text-layer PDFs with route selection and layout, formula, table, link, and terminology QA."
@@ -12,6 +12,22 @@ metadata:
 # PDF Translate Skill
 
 Translate a PDF without treating a visually plausible file as proof of success. Select the route from observable document properties, preserve the source file, and verify both layout and language quality.
+
+## One-line user experience
+
+Treat an ordinary request such as `使用 $pdf-translate-skill，把这份 PDF 翻译成中文。` as complete. Start the work without asking the user to specify formulas, tables, glossary terms, layout preservation, representative pages, or QA. Those are internal responsibilities of this skill.
+
+Unless the user says otherwise, use these defaults:
+
+- translate the full document into the requested language;
+- produce one monolingual translated PDF;
+- preserve page geometry and structural content as far as the selected route allows;
+- protect formulas, symbols, citations, links, images, and obvious domain terms;
+- keep academic reference entries and text inside raster images unchanged by default while translating surrounding body text and captions;
+- run representative-page checks and final QA internally;
+- return the translated PDF first, with only actionable warnings.
+
+Ask only when a genuinely blocking choice cannot be inferred. The main example is permission to send document text to an additional third-party translation service when no suitable local or already-authorized route is available. Resolve that permission before the first translation call, including any representative-page test. Do not turn internal implementation choices into a questionnaire.
 
 ## Non-negotiable boundaries
 
@@ -35,9 +51,9 @@ Resolve the absolute directory containing this `SKILL.md` as `SKILL_DIR` before 
 
 Resolve `HELPER_PYTHON` too. If the active Python cannot import the pinned helper dependencies, create a task-local environment with `uv venv`, install `<skill-dir>/requirements.txt` into it, and use that environment's absolute Python path. Every `<helper-python>` below means that resolved executable. Do not install into the user's global Python implicitly.
 
-### 1. Confirm the requested result
+### 1. Apply the request and defaults
 
-Determine the target language, requested pages, mono or bilingual output, whether references should remain unchanged, whether image text must be localized, and whether remote translation is allowed. Infer ordinary defaults only when they do not change privacy, cost, or scope.
+Read the requested target language and begin. Apply the one-line defaults above for page range, output mode, references, image text, and QA unless the user explicitly asks for something else. If the target language is missing, infer it from clear conversation context or ask one short question. Never ask the user to enumerate PDF structures that the preflight can detect.
 
 Keep a short internal record of:
 
@@ -68,7 +84,7 @@ Use the smallest route that can preserve the document.
 
 Choose this route for scientific papers, multi-column pages, formulas, tables, mixed fonts, many annotations, or any document where reflow quality matters. Use the tested `PDFMathTranslate-next`-derived headless runtime, which uses BabelDOC for parsing and typesetting. Pin the tested engine baseline unless the user requests another version.
 
-Before a long or paid run, translate one representative page containing the hardest layout. Build a glossary for symbols, abbreviations, proper nouns, model names, units, and domain terms. Keep bibliography pages untranslated when the user wants citation fidelity and the boundary is unambiguous.
+Before a long or paid run, automatically translate one representative page containing the hardest layout. Continue when it passes; stop and report the concrete failure when it does not. Do not ask for routine approval between these internal steps. Build a glossary for symbols, abbreviations, proper nouns, model names, units, and domain terms. Keep bibliography pages untranslated when the boundary is unambiguous.
 
 Build the isolated, audited Route A runtime before opening an untrusted PDF:
 
@@ -79,14 +95,14 @@ Build the isolated, audited Route A runtime before opening an untrusted PDF:
 Use the `entrypoint` printed by the bootstrapper. It is normally `output/route-a-runtime/runtime/Scripts/pdf2zh_next.exe` on Windows and `output/route-a-runtime/runtime/bin/pdf2zh_next` on macOS/Linux:
 
 ```bash
-"<route-a-entrypoint>" input.pdf --lang-in en --lang-out zh --output output/translated --siliconflowfree --glossaries glossary.csv --no-dual --ignore-cache --no-auto-extract-glossary
+"<route-a-entrypoint>" input.pdf --lang-in en --lang-out zh --output output/translated <approved-provider-flag> --glossaries glossary.csv --no-dual --ignore-cache --no-auto-extract-glossary
 ```
 
 The bootstrapper checks out upstream commit `f8dffcf4c3a33b254391d43514439b975ce8d966`, creates the clearly marked derivative `2.9.0+laoliu.1`, pins `BabelDOC 0.6.4`, `PyMuPDF 1.28.0`, `Pillow 12.3.0`, and `tomlkit 0.13.3`, removes the conflicting GUI-only dependency set, verifies versions and the baseline provider import, and runs `pip-audit`. The scanner audits published dependencies but skips the local derivative itself; the manifest records that boundary, the exact upstream commit, and the patched-project hash. It does not fully lock every transitive dependency; preserve its manifest, installed-package list, and audit JSON with the task evidence. This build is headless: do not pass `--gui` even though that inherited option remains visible in `--help`.
 
 Do not replace this setup with `uvx --from "pdf2zh-next==2.9.0" --with "babeldoc==0.6.4"`: the published metadata requires incompatible PyMuPDF versions and cannot resolve. Read [references/engines.md](references/engines.md) for the exact security and reproducibility boundary.
 
-The translation example uses a remote service that supports the glossary in the tested baseline. It sends document text through the PDFMathTranslate-next service to SiliconFlow, so use it only for data the user allows to leave the machine. In the upstream 2.9.0 code, Google rejects `--glossaries`; use a glossary-capable provider or remove that option and tighten post-translation terminology QA.
+Replace `<approved-provider-flag>` with exactly one local, already-authorized, or newly approved provider. Some providers send document text to third parties. In the upstream 2.9.0 code, Google rejects `--glossaries`; use a glossary-capable provider or remove that option and tighten post-translation terminology QA.
 
 Add only evidence-driven flags. Examples include `--pages`, `--enhance-compatibility`, `--translate-table-text`, `--auto-enable-ocr-workaround`, `--qps`, and a provider flag. Table translation and OCR workarounds remain experimental or limited, so preview them first.
 
@@ -163,9 +179,11 @@ Render representative pages:
 
 Read [references/quality-gates.md](references/quality-gates.md), inspect the PNGs, and classify the result as `PASS`, `PASS_WITH_WARNINGS`, or `FAIL`. A script can flag structural defects; it cannot replace visual judgment or terminology review.
 
-### 6. Deliver evidence, not a claim
+### 6. Deliver the PDF, keep the machinery backstage
 
-Return the output PDF, QA report, and the most useful rendered previews. State:
+For a successful ordinary request, return the translated PDF first and keep the response short. Do not make the user read a route decision, QA checklist, or implementation report. Keep the QA JSON and rendered previews in the task output for traceability, but attach or explain them only when the user asks or when a warning/failure changes whether the PDF is safe to use.
+
+When explanation is necessary, state only the actionable facts:
 
 - what route, engine version, provider, pages, and output mode were actually used;
 - which structural checks passed;

@@ -1,7 +1,7 @@
 interface:
   display_name: "PDF Translate Skill"
-  short_description: "保留版式翻译 PDF，自动选路线并检查公式、表格、链接与术语"
-  default_prompt: "Use $pdf-translate-skill to translate this PDF, preserve its layout, and verify the result."
+  short_description: "上传 PDF，一句话翻译成目标语言，并尽量保留原有版式"
+  default_prompt: "使用 $pdf-translate-skill，把这份 PDF 翻译成中文。"
 
 policy:
   allow_implicit_invocation: true
