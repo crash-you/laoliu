@@ -1,61 +1,66 @@
-# laoliu Skills
+# 佬刘AI · 公众号 Skill 合集
 
-这是佬刘维护的 AI Skill 汇总仓库。每个 Skill 使用独立目录，保留自己的 `SKILL.md`、脚本、参考资料和版本信息。
+大家好，我是佬刘。这里收录我在公众号分享的 Skill。点项目名看教程，点安装包下载单个 Skill。
 
-## 当前项目
+| 想做什么 | 项目与示例 | 下载 |
+| --- | --- | --- |
+| 把一句视频创意写成分镜和 Codex 制作提示词 | [视频提示词导演](video-prompt-director/) · [月球漫步](video-prompt-director/examples/moonwalk.md) | [Skill 安装包](https://github.com/crash-you/laoliu/raw/refs/heads/main/video-prompt-director/downloads/video-prompt-director.zip) · [TXT 对话版](video-prompt-director/downloads/video-prompt-director.txt) |
+| 给网站换布局、比较配色，选好后交给 Codex 改 | [网页去 AI 味](web-design-picker/) · [使用示例](web-design-picker/docs/usage.md) | [Skill 安装包](https://github.com/crash-you/laoliu/raw/refs/heads/main/web-design-picker/downloads/web-design-picker-skill.zip) |
+| 按研究问题查找论文，核对作者、年份和 DOI | [论文检索](literature-search/) | [Skill 安装包](https://github.com/crash-you/laoliu/raw/refs/heads/main/literature-search/downloads/literature-search.zip) |
+| 翻译 PDF，检查排版、公式、表格和链接 | [PDF 翻译](pdf-translate-skill/) | [Skill 安装包 v0.1.1](https://github.com/crash-you/laoliu/releases/download/v0.1.1/pdf-translate-skill-v0.1.1.zip) |
 
-### pdf-translate-skill
+## 从一句话开始
 
-让 Codex 或支持 Agent Skills 的工作台根据 PDF 的真实结构选择翻译方案，并在交付前检查页数、页面尺寸、术语、公式、表格、图片、链接和渲染结果。
-
-它不是新的 PDF 排版引擎，也没有把几个上游仓库的源码复制进发行包。复杂版式默认使用基于 `PDFMathTranslate-next` 固定 commit 构建的 `2.9.0+laoliu.1` headless 运行时，由 `BabelDOC 0.6.4` 完成结构解析与自适应回排；简单文字型 PDF 可以使用当前 Agent 直接翻译的轻量路线。两条路线最后共用一套结构与视觉 QA。
-
-上游 PyPI 元数据无法直接解算安全的 BabelDOC 版本。本 Skill 因此提供 `bootstrap_route_a.py`：从官方仓库核验固定 commit，应用公开可审查的依赖补丁，建立隔离环境并默认运行依赖漏洞扫描。这个衍生构建不支持 `--gui`，传递依赖也没有伪装成永久锁定；每次安装都会留下版本清单和审计记录。
-
-[查看 Skill 说明](pdf-translate-skill/SKILL.md)
-
-## 一句话使用
-
-安装后上传 PDF，只需要说：
+以【视频提示词导演】为例。把下面这段话发给安装了它的 Codex。
 
 ```text
-使用 $pdf-translate-skill，把这份 PDF 翻译成中文。
+$video-prompt-director 我想用第一人称登上月球。低头看到自己留下的第一个脚印，抬头看见地球，伸出大拇指试试能不能把地球挡住。
 ```
 
-就这一句。路线、引擎、版式保护、术语处理和结果检查都由 Skill 在后台完成。只有涉及把文档文本发送给额外的第三方翻译服务等真实隐私边界时，它才应该追问。
+看完分镜，回复【确认】，就能拿到给 Codex 的制作提示词。想试试效果，可以从[完整示例](video-prompt-director/examples/moonwalk.md)里复制一份。没有 Skills 入口的读者，可以把 [TXT 对话版](video-prompt-director/downloads/video-prompt-director.txt) 作为附件发给 ChatGPT。
 
 ## 安装到 Codex
 
-在 Codex 中调用 `$skill-installer`：
+在可访问 GitHub 的 Codex 对话里，挑需要的一条发送。安装前可以从各项目页查看源文件。
+
+**视频提示词导演**
 
 ```text
-$skill-installer install the skill at https://github.com/crash-you/laoliu/tree/main/pdf-translate-skill
+$skill-installer install https://github.com/crash-you/laoliu/tree/main/video-prompt-director/skills/video-prompt-director
 ```
 
-也可以把 `pdf-translate-skill` 目录复制到仓库的 `.agents/skills/`，或用户级 `$HOME/.agents/skills/`。
+**网页去 AI 味**
+
+```text
+$skill-installer install https://github.com/crash-you/laoliu/tree/main/web-design-picker/skills/web-design-picker
+```
+
+**论文检索**
+
+```text
+$skill-installer install https://github.com/crash-you/laoliu/tree/main/literature-search/skills/literature-search
+```
+
+**PDF 翻译**
+
+```text
+$skill-installer install https://github.com/crash-you/laoliu/tree/main/pdf-translate-skill
+```
+
+手动安装时，解压表格里的单个安装包，把含有 `SKILL.md` 的目录放进项目的 `.agents/skills/` 或个人目录 `~/.agents/skills/`。选一种安装方式即可。详见 [OpenAI 安装与调用说明](https://learn.chatgpt.com/docs/build-skills)。
+
+论文检索需要额外的检索工具。PDF 翻译可能涉及本地依赖和第三方翻译服务，处理敏感文档前请阅读[运行边界](pdf-translate-skill/README.md#运行边界)。
 
 ## 安装到 WorkBuddy
 
-从 GitHub Release 下载独立的 `pdf-translate-skill.zip`，然后在 WorkBuddy 中打开：
+[WorkBuddy 的技能入口](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)在【专家·技能·连接器】下。PDF 教程和安装包在 [PDF 翻译说明](pdf-translate-skill/README.md#安装到-workbuddy)。请使用对应项目的单独安装包。
 
-```text
-专家·技能·连接器 > 技能 > 添加技能 > 上传技能
-```
+## 项目维护
 
-不要上传整个汇总仓库。ZIP 中应只包含 `pdf-translate-skill` 目录。
+每个项目有自己的用法、源码和下载入口。新增项目请参考[收录说明](CONTRIBUTING.md)。资料更新以本仓库对应目录为准。[网页设计原仓库](https://github.com/crash-you/web-design-picker) 和 [论文检索原仓库](https://github.com/crash-you/literature-search) 保留原版与历史记录，两边的文件不会自动同步。
 
-当前 ZIP 已通过结构、解包和 Codex Skill validator 检查；本轮尚未完成 WorkBuddy Desktop 的实际 UI 导入 smoke test，因此不要把“官方支持上传 Skill 包”写成“这个具体 ZIP 已在 WorkBuddy 实装通过”。
-
-## 运行边界
-
-- Skill 会编排任务，但复杂 PDF 仍需本地 shell、Python、翻译引擎和可用的翻译服务。
-- 首次运行可能需要下载 Python 包、模型和字体资源。
-- 不要直接运行 `pdf2zh-next==2.9.0` 的默认 PyPI 依赖组合处理不可信 PDF；先按 Skill 指引建立并审计 headless Route A 运行时。
-- 远程翻译服务会接收待翻译文本。敏感文档应明确选择本地方案。
-- BabelDOC 默认缓存也可能保存原文和译文；本 Skill 的基线命令默认关闭缓存和自动术语抽取。
-- “保留格式”指尽量保持页面几何与阅读结构，不代表像素级一致。
-- 图片内文字、扫描页、实验性表格翻译和参考文献需要单独验收。
+遇到问题请在 [Issues](https://github.com/crash-you/laoliu/issues) 写明项目名、操作系统、你发给 AI 的话及实际结果。截图请遮住账号、密钥和私人资料。
 
 ## 许可证与致谢
 
-当前仓库采用 [AGPL-3.0-only](LICENSE)，版权声明见 [COPYRIGHT](COPYRIGHT)。`pdf-translate-skill` 的 helper 直接使用 AGPL/商业双许可的 PyMuPDF，因此该 Skill 同样按 AGPL-3.0-only 发布。上游项目保持各自许可证，详见 [THIRD_PARTY_NOTICES.md](pdf-translate-skill/THIRD_PARTY_NOTICES.md)。后续新增 Skill 若使用不同许可证，会在各自目录单独说明。
+仓库原有内容和 [PDF 翻译](pdf-translate-skill/LICENSE) 沿用 [AGPL-3.0-only](LICENSE)，见 [COPYRIGHT](COPYRIGHT) 及 [第三方声明](pdf-translate-skill/THIRD_PARTY_NOTICES.md)。[视频提示词导演](video-prompt-director/LICENSE)、[网页去 AI 味](web-design-picker/LICENSE) 和 [论文检索](literature-search/LICENSE) 分别使用各自目录中的 MIT 许可。外部依赖与素材遵循各自的许可。

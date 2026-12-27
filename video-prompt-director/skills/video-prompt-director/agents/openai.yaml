@@ -1,0 +1,4 @@
+interface:
+  display_name: "视频提示词导演"
+  short_description: "把一句视频想法拆成分镜，生成能交给 Codex 制作的完整中文提示词"
+  default_prompt: "用 $video-prompt-director 帮我构思一部短片，确认分镜后生成可交给 Codex 执行的中文提示词。"
